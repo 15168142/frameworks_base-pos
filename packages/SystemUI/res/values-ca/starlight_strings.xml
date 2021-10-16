@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Project Starlight
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">So</string>
+</resources>
