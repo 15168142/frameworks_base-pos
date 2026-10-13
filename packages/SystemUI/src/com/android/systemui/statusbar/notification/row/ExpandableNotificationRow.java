@@ -21,6 +21,7 @@ import static android.view.accessibility.AccessibilityEvent.CONTENT_CHANGE_TYPE_
 import static android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED;
 
 import static android.app.Flags.enableAutomationNotificationUi;
+import static com.android.systemui.Flags.lockscreenBlurForNotifications;
 import static com.android.systemui.Flags.notificationRowTransparency;
 import static com.android.systemui.statusbar.NotificationLockscreenUserManager.REDACTION_TYPE_NONE;
 import static com.android.systemui.statusbar.notification.NotificationUtils.logKey;
@@ -961,7 +962,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
             mAboveShelfChangedListener.onAboveShelfStateChanged(!wasAboveShelf);
         }
         if (notificationRowTransparency()) {
-            updateBackgroundTint();
+            updateBackgroundState();
         }
     }
 
@@ -1045,7 +1046,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         super.markHeadsUpSeen();
         mMustStayOnScreen = false;
         if (notificationRowTransparency()) {
-            updateBackgroundTint();
+            updateBackgroundState();
         }
     }
 
@@ -1314,7 +1315,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         }
 
         if (notificationRowTransparency()) {
-            updateBackgroundTint();
+            updateBackgroundState();
         }
         setChronometerRunning(mLastChronometerRunning);
         if (isAboveShelf() != wasAboveShelf) {
@@ -1871,7 +1872,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
             mAboveShelfChangedListener.onAboveShelfStateChanged(!wasAboveShelf);
         }
         if (notificationRowTransparency()) {
-            updateBackgroundTint();
+            updateBackgroundState();
         }
     }
 
@@ -3980,7 +3981,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
             for (int i = 0; i < notificationChildren.size(); i++) {
                 ExpandableNotificationRow child = notificationChildren.get(i);
                 if (notificationRowTransparency()) {
-                    child.updateBackgroundTint();
+                    child.updateBackgroundState();
                 }
                 child.updateBackgroundForGroupState();
             }
@@ -4709,12 +4710,15 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
 
     @Override
     protected boolean usesTransparentBackground() {
-        // Row background should be opaque when it's displayed as a heads-up notification or
-        // displayed on keyguard.
-        // Also, for an unpinned HUN on the unlocked shade, the row bg should be transparent.
+        // Make our heads-up notifications transparent too!
         return super.usesTransparentBackground()
-                && !mustStayOnScreen()
-                && !(isChildInGroup() && !mNotificationParent.usesTransparentBackground())
-                && !mHeadsupDisappearRunning;
+                && (!mustStayOnScreen() || (isHeadsUpState() && lockscreenBlurForNotifications()))
+                && !(isChildInGroup() && !mNotificationParent.usesTransparentBackground());
+    }
+
+    @Override
+    protected boolean usesBlurredBackground() {
+        // blur drawable replaces row background, so only pinned/disappearing HUNs may use it
+        return (isPinned() || isHeadsUpAnimatingAway()) && super.usesBlurredBackground();
     }
 }
