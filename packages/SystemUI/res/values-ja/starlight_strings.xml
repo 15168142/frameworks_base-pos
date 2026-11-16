@@ -6,4 +6,7 @@
 <resources>
     <!-- Data disabled icon -->
     <string name="data_disabled_icon_title">データ通信無効</string>
+
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">音声</string>
 </resources>

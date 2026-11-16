@@ -6,4 +6,7 @@
 <resources>
     <!-- Data disabled icon -->
     <string name="data_disabled_icon_title">Ícone de dados desativados</string>
+
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">Som</string>
 </resources>
