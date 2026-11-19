@@ -15,7 +15,6 @@
  */
 package com.android.systemui.qs.tiles.impl.ringer
 
-import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,10 +33,11 @@ fun QSTileRingerSlider(
 ) {
     val context = LocalContext.current
 
+    val audioManager = remember {
+        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    }
     val interactor = remember {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        RingerModeInteractorImpl(context, audioManager, notificationManager)
+        RingerModeInteractorImpl(context, audioManager)
     }
 
     RingerSliderWidget(
@@ -48,7 +48,7 @@ fun QSTileRingerSlider(
         isDozing = false,
         border = border,
         onLongClick = {
-            interactor.toggleDnd()
+            audioManager.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
         }
     )
 }
