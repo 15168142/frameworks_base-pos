@@ -6,4 +6,7 @@
 <resources>
     <!-- Data disabled icon -->
     <string name="data_disabled_icon_title">Ikona zakázaných dat</string>
+
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">Zvuk</string>
 </resources>

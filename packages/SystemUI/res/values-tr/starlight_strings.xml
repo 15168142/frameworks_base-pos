@@ -6,4 +6,7 @@
 <resources>
     <!-- Data disabled icon -->
     <string name="data_disabled_icon_title">Mobil Veri devre dışı simgesi</string>
+
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">Ses</string>
 </resources>

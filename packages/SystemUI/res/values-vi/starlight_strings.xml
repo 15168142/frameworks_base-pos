@@ -6,4 +6,7 @@
 <resources>
     <!-- Data disabled icon -->
     <string name="data_disabled_icon_title">Biểu tượng khi dữ liệu bị tắt</string>
+
+    <!-- Sound QS tile -->
+    <string name="quick_settings_sound_label">Âm thanh</string>
 </resources>
