@@ -50,11 +50,15 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ActivityInfo.Config;
 import android.content.pm.ApplicationInfo;
 import android.content.res.loader.ResourcesLoader;
+import android.graphics.Color;
 import android.graphics.Movie;
 import android.graphics.Typeface;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Drawable.ConstantState;
 import android.graphics.drawable.DrawableInflater;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -149,6 +153,10 @@ public class Resources {
 
     @UnsupportedAppUsage
     private ResourcesImpl mResourcesImpl;
+
+    // track external app's icon id for legacy icon wrapping
+    private volatile boolean mOtherAppResources;
+    private volatile int mAppIconResourceId;
 
     // Pool of TypedArrays targeted to this Resources object.
     @UnsupportedAppUsage
@@ -977,7 +985,8 @@ public class Resources {
         try {
             final ResourcesImpl impl = mResourcesImpl;
             impl.getValueForDensity(id, density, value, true);
-            return impl.loadDrawable(this, value, id, density, theme, /* isCapped= */ true);
+            return wrapOtherAppIcon(id, density,
+                    impl.loadDrawable(this, value, id, density, theme, /* isCapped= */ true));
         } finally {
             releaseTempTypedValue(value);
         }
@@ -1041,10 +1050,52 @@ public class Resources {
         try {
             final ResourcesImpl impl = mResourcesImpl;
             impl.getValueForDensity(id, density, value, true);
-            return loadDrawable(value, id, density, theme);
+            return wrapOtherAppIcon(id, density, loadDrawable(value, id, density, theme));
         } finally {
             releaseTempTypedValue(value);
         }
+    }
+
+    /**
+     * Wrap legacy icons as adaptive icons, so launchers mask
+     * the icon instead of shrinking it onto white background
+     * @hide
+     */
+    @Nullable
+    public static Drawable wrapLegacyIcon(@Nullable Drawable icon) {
+        if (icon == null || icon instanceof AdaptiveIconDrawable) return icon;
+
+        // adaptive icon layers use 1.5x viewport, so inset by 1/6
+        // to make legacy icon full size before launcher crops it
+        return new AdaptiveIconDrawable(
+                new ColorDrawable(Color.WHITE), new InsetDrawable(icon, 1f / 6f));
+    }
+
+    /**
+     * Mark resources as external and record app's icon resource id
+     * @hide
+     */
+    public void setOtherAppIconResourceId(int iconResourceId) {
+        mAppIconResourceId = iconResourceId;
+        mOtherAppResources = true;
+    }
+
+    @Nullable
+    private Drawable wrapOtherAppIcon(int id, int density, @Nullable Drawable icon) {
+        if (density == 0 || icon == null || icon instanceof AdaptiveIconDrawable
+                || !mOtherAppResources) return icon;
+
+        if (id != mAppIconResourceId) {
+            // treat any external mipmap loaded at explicit density as an icon
+            try {
+                if (!"mipmap".equals(mResourcesImpl.getResourceTypeName(id))) {
+                    return icon;
+                }
+            } catch (NotFoundException e) {
+                return icon;
+            }
+        }
+        return wrapLegacyIcon(icon);
     }
 
     @NonNull

@@ -141,7 +141,8 @@ public class LauncherActivityInfo {
                         getActivityInfo().applicationInfo);
                 // Since this is loading the activity's icon, we use the capped resource API
                 // to apply downsampling protection and prevent OOMs.
-                icon = resources.getDrawableForDensityCapped(iconRes, density, /* theme= */ null);
+                icon = Resources.wrapLegacyIcon(
+                        resources.getDrawableForDensityCapped(iconRes, density, /* theme= */ null));
             } catch (NameNotFoundException | Resources.NotFoundException exc) {
             }
         }
