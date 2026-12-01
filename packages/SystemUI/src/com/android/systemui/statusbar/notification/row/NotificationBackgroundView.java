@@ -32,6 +32,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewRootImpl;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -97,13 +98,17 @@ public class NotificationBackgroundView extends View implements Dumpable,
                 R.color.notification_state_color_light);
         mDarkColoredStatefulColors = getResources().getColorStateList(
                 R.color.notification_state_color_dark);
+        updateNormalColor();
+        mFocusOverlayStroke = getResources().getDimension(R.dimen.notification_focus_stroke_width);
+    }
+
+    private void updateNormalColor() {
         if (notificationRowTransparency()) {
             mNormalColor = SurfaceEffectColors.surfaceEffect1(getContext());
-        } else  {
+        } else {
             mNormalColor = mContext.getColor(
                     com.android.internal.R.color.materialColorSurfaceContainerHigh);
         }
-        mFocusOverlayStroke = getResources().getDimension(R.dimen.notification_focus_stroke_width);
     }
 
     @Override
@@ -132,7 +137,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
             Rect backgroundBounds = calculateBackgroundBounds();
             if (mDrawDismissButtonCutout && NotificationAddXOnHoverToDismiss.isEnabled())
                 canvas.clipPath(calculateDismissButtonCutoutPath(backgroundBounds));
-            drawBounds(canvas, backgroundBounds);
+            drawBounds(canvas, backgroundBounds, (int) clipTop, clipBottomAmount);
 
             canvas.restore();
         }
@@ -191,6 +196,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
 
     public void setBlurClipRect(@Nullable Rect rect) {
         if (Objects.equals(rect, mBlurClipRect)) return;
+
         if (rect == null) {
             mBlurClipRect = null;
         } else if (mBlurClipRect == null) {
@@ -210,19 +216,23 @@ public class NotificationBackgroundView extends View implements Dumpable,
         return isLayoutRtl();
     }
 
-    private void drawBounds(Canvas canvas, Rect bounds) {
+    private void drawBounds(Canvas canvas, Rect bounds, int clipTop, int clipBottom) {
         Drawable drawable = mBackgroundBlurDrawable != null
                 ? mBackgroundBlurDrawable : mBackground;
         if (drawable == null) return;
-        if (drawable == mBackgroundBlurDrawable && mBlurClipRect != null
-                && !bounds.intersect(mBlurClipRect)) bounds.setEmpty();
+
+        if (drawable == mBackgroundBlurDrawable) {
+            if (!mExpandAnimationRunning && !bounds.intersect(
+                    0, clipTop, getWidth(), getActualHeight() - clipBottom)) bounds.setEmpty();
+            if (mBlurClipRect != null && !bounds.intersect(mBlurClipRect)) bounds.setEmpty();
+        }
         drawable.setBounds(bounds);
         drawable.draw(canvas);
     }
 
     @Override
     protected boolean verifyDrawable(Drawable who) {
-        return super.verifyDrawable(who) || who == mBackground;
+        return super.verifyDrawable(who) || who == mBackground || who == mBackgroundBlurDrawable;
     }
 
     @Override
@@ -277,6 +287,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
         }
         mBackground = background;
         mRippleColor = null;
+        updateNormalColor();
         mBackground.mutate();
         if (mBackground != null) {
             mBackground.setCallback(this);
@@ -316,8 +327,11 @@ public class NotificationBackgroundView extends View implements Dumpable,
                         @Override
                         public void onViewAttachedToWindow(View view) {
                             if (mBackgroundBlurDrawable == null) {
+                                ViewRootImpl viewRootImpl = view.getViewRootImpl();
+                                if (viewRootImpl == null) return;
+
                                 mBackgroundBlurDrawable =
-                                        view.getViewRootImpl().createBackgroundBlurDrawable();
+                                        viewRootImpl.createBackgroundBlurDrawable();
                                 mBackgroundBlurDrawable.setBlurRadius(
                                         getResources().getDimensionPixelSize(
                                                 R.dimen.notification_background_blur_radius));
@@ -327,6 +341,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
                                 mBackgroundBlurDrawable.setColor(
                                         mTintColor != 0 ? mTintColor : mNormalColor);
                                 mBackgroundBlurDrawable.setAlpha(mDrawableAlpha);
+                                mBackgroundBlurDrawable.setVisible(isShown(), false);
 
                                 updateBackgroundRadii();
                                 invalidate();
@@ -359,19 +374,9 @@ public class NotificationBackgroundView extends View implements Dumpable,
     }
 
     @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (mBackgroundBlurDrawable != null) {
-            mBackgroundBlurDrawable.setVisible(true, false);
-        }
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        if (mBackgroundBlurDrawable != null) {
-            mBackgroundBlurDrawable.setVisible(false, false);
-        }
+    public void onVisibilityAggregated(boolean isVisible) {
+        super.onVisibilityAggregated(isVisible);
+        if (mBackgroundBlurDrawable != null) mBackgroundBlurDrawable.setVisible(isVisible, false);
     }
 
     public Drawable getBaseBackgroundLayer() {
@@ -390,9 +395,8 @@ public class NotificationBackgroundView extends View implements Dumpable,
             baseLayer.mutate().setTintMode(PorterDuff.Mode.SRC_ATOP);
             baseLayer.setTint(tintColor);
         }
-        if (mBackgroundBlurDrawable != null) {
-            mBackgroundBlurDrawable.setColor(tintColor);
-        }
+        if (mBackgroundBlurDrawable != null) mBackgroundBlurDrawable.setColor(
+                tintColor != 0 ? tintColor : mNormalColor);
         mTintColor = tintColor;
         setStatefulColors();
         invalidate();

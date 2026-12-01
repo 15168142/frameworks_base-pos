@@ -303,6 +303,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
     private ViewStub mGutsStub;
     private boolean mIsSystemChildExpanded;
     private PinnedStatus mPinnedStatus = PinnedStatus.NotPinned;
+    private boolean mIsTrackingHeadsUp;
     private boolean mExpandAnimationRunning;
     private boolean mLaunchAnimationRunning;
     private AboveShelfChangedListener mAboveShelfChangedListener;
@@ -961,9 +962,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         } else if (isAboveShelf() != wasAboveShelf) {
             mAboveShelfChangedListener.onAboveShelfStateChanged(!wasAboveShelf);
         }
-        if (notificationRowTransparency()) {
-            updateBackgroundState();
-        }
+        if (notificationRowTransparency()) updateBackgroundState();
     }
 
     /**
@@ -1045,9 +1044,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
     public void markHeadsUpSeen() {
         super.markHeadsUpSeen();
         mMustStayOnScreen = false;
-        if (notificationRowTransparency()) {
-            updateBackgroundState();
-        }
+        if (notificationRowTransparency()) updateBackgroundState();
     }
 
     /**
@@ -1314,9 +1311,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
             setUserExpanded(true);
         }
 
-        if (notificationRowTransparency()) {
-            updateBackgroundState();
-        }
+        if (notificationRowTransparency()) updateBackgroundState();
         setChronometerRunning(mLastChronometerRunning);
         if (isAboveShelf() != wasAboveShelf) {
             mAboveShelfChangedListener.onAboveShelfStateChanged(!wasAboveShelf);
@@ -1331,6 +1326,13 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
     @Override
     public PinnedStatus getPinnedStatus() {
         return mPinnedStatus;
+    }
+
+    public void setTrackingHeadsUp(boolean trackingHeadsUp) {
+        if (mIsTrackingHeadsUp == trackingHeadsUp) return;
+
+        mIsTrackingHeadsUp = trackingHeadsUp;
+        if (notificationRowTransparency()) updateBackgroundState();
     }
 
     @Override
@@ -1871,9 +1873,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         if (isAboveShelf() != wasAboveShelf) {
             mAboveShelfChangedListener.onAboveShelfStateChanged(!wasAboveShelf);
         }
-        if (notificationRowTransparency()) {
-            updateBackgroundState();
-        }
+        if (notificationRowTransparency()) updateBackgroundState();
     }
 
     public void setHeadsUpAnimatingAwayListener(Consumer<Boolean> listener) {
@@ -3980,9 +3980,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
                     mChildrenContainer.getAttachedChildren();
             for (int i = 0; i < notificationChildren.size(); i++) {
                 ExpandableNotificationRow child = notificationChildren.get(i);
-                if (notificationRowTransparency()) {
-                    child.updateBackgroundState();
-                }
+                if (notificationRowTransparency()) child.updateBackgroundState();
                 child.updateBackgroundForGroupState();
             }
         }
@@ -4718,7 +4716,10 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
 
     @Override
     protected boolean usesBlurredBackground() {
-        // blur drawable replaces row background, so only pinned/disappearing HUNs may use it
-        return (isPinned() || isHeadsUpAnimatingAway()) && super.usesBlurredBackground();
+        if (!usesTransparentBackground() || !lockscreenBlurForNotifications()) return false;
+
+        // blur drawable replaces row background, so only keyguard or active HUNs may use it
+        return mOnKeyguard || isPinned() || isHeadsUpAnimatingAway() || mIsTrackingHeadsUp
+                || (isChildInGroup() && mNotificationParent.usesBlurredBackground());
     }
 }

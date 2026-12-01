@@ -217,6 +217,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
      */
     protected void initBackground() {
         mBackgroundNormal.setCustomBackground(R.drawable.notification_material_bg);
+        mBackgroundNormal.setBlurBackgroundEnabled(usesBlurredBackground());
     }
 
     protected boolean hideBackground() {
@@ -359,14 +360,13 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
     }
 
     public void setIsBlurSupported(boolean isBlurSupported) {
-        if (!notificationRowTransparency()) {
-            return;
-        }
+        if (!notificationRowTransparency()) return;
+
         boolean usedTransparentBackground = usesTransparentBackground();
+        boolean usedBlurredBackground = usesBlurredBackground();
         mIsBlurSupported = isBlurSupported;
-        if (usedTransparentBackground != usesTransparentBackground()) {
-            updateBackgroundState();
-        }
+        if (usedTransparentBackground != usesTransparentBackground()
+                || usedBlurredBackground != usesBlurredBackground()) updateBackgroundState();
     }
 
     protected void updateBackgroundState() {
@@ -375,7 +375,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
     }
 
     protected boolean usesBlurredBackground() {
-        return usesTransparentBackground() && lockscreenBlurForNotifications();
+        return mOnKeyguard && usesTransparentBackground() && lockscreenBlurForNotifications();
     }
 
     protected boolean usesTransparentBackground() {
@@ -666,9 +666,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
             }
         }
 
-        if (usesBlurredBackground()) {
-            mBackgroundNormal.setBlurClipRect(getOutlineRect());
-        }
+        if (usesBlurredBackground()) mBackgroundNormal.setBlurClipRect(getOutlineRect());
     }
 
     private boolean useNonLinearAnimation() {
@@ -893,9 +891,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
         }
         mOnKeyguard = onKeyguard;
         mBackgroundNormal.setOnKeyguard(mOnKeyguard);
-        if (notificationRowTransparency()) {
-            updateBackgroundTint();
-        }
+        if (notificationRowTransparency()) updateBackgroundState();
     }
 
     /**
