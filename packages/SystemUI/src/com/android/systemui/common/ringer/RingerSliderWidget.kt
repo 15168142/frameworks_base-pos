@@ -32,6 +32,7 @@ import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import com.android.systemui.qs.panels.ui.compose.infinitegrid.verticalSquish
 import kotlin.math.roundToInt
 
 @Composable
@@ -40,6 +41,7 @@ fun RingerSliderWidget(
     theme: RingerSliderTheme,
     dimens: RingerSliderDimens,
     modifier: Modifier = Modifier,
+    squishiness: () -> Float = { 1f },
     isDozing: Boolean = false,
     border: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null
@@ -164,9 +166,9 @@ fun RingerSliderWidget(
 
             Box(
                 modifier = Modifier
-                    .offset(x = thumbOffset)
-                    .size(dimens.thumbSize)
-                    .padding(dimens.thumbPadding)
+                    .offset(x = thumbOffset + dimens.thumbPadding)
+                    .size(dimens.thumbSize - dimens.thumbPadding * 2)
+                    .clip(CircleShape)
                     .background(
                         if (isDozing) Color.Transparent else theme.activeBg,
                         CircleShape
@@ -176,7 +178,8 @@ fun RingerSliderWidget(
                             Modifier.border(theme.dozeStroke, Color.White, CircleShape)
                         else
                             Modifier.border(2.dp, theme.activeBg, CircleShape)
-                    ),
+                    )
+                    .verticalSquish(squishiness),
                 contentAlignment = Alignment.Center
             ) {
                 val activeIndex = targetPosition.roundToInt().coerceIn(0, numModes - 1)

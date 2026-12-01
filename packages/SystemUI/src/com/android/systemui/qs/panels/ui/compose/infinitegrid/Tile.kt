@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -180,7 +181,8 @@ fun ContentScope.Tile(
 
         if (tile.spec.spec == "sound" && !iconOnly) {
             QSTileRingerSlider(
-                modifier = modifier.verticalSquish(squishiness)
+                modifier = modifier.clip(CircleShape).verticalSquish(squishiness),
+                squishiness = squishiness
             )
             return@trace
         }
