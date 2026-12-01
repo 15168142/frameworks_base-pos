@@ -137,12 +137,12 @@ public class LauncherActivityInfo {
         // Get the preferred density icon from the app's resources
         if (density != 0 && iconRes != 0) {
             try {
-                final Resources resources = mPm.getResourcesForApplication(
-                        getActivityInfo().applicationInfo);
+                final ApplicationInfo appInfo = getActivityInfo().applicationInfo;
+                final Resources resources = mPm.getResourcesForApplication(appInfo);
                 // Since this is loading the activity's icon, we use the capped resource API
                 // to apply downsampling protection and prevent OOMs.
-                icon = Resources.wrapLegacyIcon(
-                        resources.getDrawableForDensityCapped(iconRes, density, /* theme= */ null));
+                icon = resources.getDrawableForDensityCapped(iconRes, density, /* theme= */ null);
+                if (!appInfo.isSystemApp()) icon = Resources.wrapLegacyIcon(icon);
             } catch (NameNotFoundException | Resources.NotFoundException exc) {
             }
         }

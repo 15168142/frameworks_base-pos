@@ -155,7 +155,6 @@ public class Resources {
     private ResourcesImpl mResourcesImpl;
 
     // track external app's icon id for legacy icon wrapping
-    private volatile boolean mOtherAppResources;
     private volatile int mAppIconResourceId;
 
     // Pool of TypedArrays targeted to this Resources object.
@@ -1072,29 +1071,17 @@ public class Resources {
     }
 
     /**
-     * Mark resources as external and record app's icon resource id
+     * Record an external app's icon resource id
      * @hide
      */
     public void setOtherAppIconResourceId(int iconResourceId) {
         mAppIconResourceId = iconResourceId;
-        mOtherAppResources = true;
     }
 
     @Nullable
     private Drawable wrapOtherAppIcon(int id, int density, @Nullable Drawable icon) {
-        if (density == 0 || icon == null || icon instanceof AdaptiveIconDrawable
-                || !mOtherAppResources) return icon;
+        if (density == 0 || id != mAppIconResourceId) return icon;
 
-        if (id != mAppIconResourceId) {
-            // treat any external mipmap loaded at explicit density as an icon
-            try {
-                if (!"mipmap".equals(mResourcesImpl.getResourceTypeName(id))) {
-                    return icon;
-                }
-            } catch (NotFoundException e) {
-                return icon;
-            }
-        }
         return wrapLegacyIcon(icon);
     }
 

@@ -2307,10 +2307,9 @@ public class ApplicationPackageManager extends PackageManager {
                 LocaleConfig lc = new LocaleConfig(app, r);
                 r.setLocaleConfig(lc);
             }
-            // mark other app's resources so launcher icon loads can be wrapped
-            if (!app.packageName.equals(mContext.getPackageName())) {
-                r.setOtherAppIconResourceId(app.icon);
-            }
+            // mark user installed app's resources so launcher icon loads can be wrapped
+            if (!app.isSystemApp() && !app.packageName.equals(mContext.getPackageName())
+                    && app.icon != 0) r.setOtherAppIconResourceId(app.icon);
             return r;
         }
         throw new NameNotFoundException("Unable to open " + app.publicSourceDir);
@@ -3730,10 +3729,6 @@ public class ApplicationPackageManager extends PackageManager {
         }
         if (dr == null) {
             dr = itemInfo.loadDefaultIcon(this);
-        }
-        if (!itemInfo.isArchived
-                && (itemInfo instanceof ApplicationInfo || itemInfo instanceof ActivityInfo)) {
-            return Resources.wrapLegacyIcon(dr);
         }
         return dr;
     }
