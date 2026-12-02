@@ -181,7 +181,8 @@ fun ContentScope.Tile(
 
         if (tile.spec.spec == "sound" && !iconOnly) {
             QSTileRingerSlider(
-                modifier = modifier.clip(CircleShape).verticalSquish(squishiness)
+                modifier = modifier.clip(CircleShape).verticalSquish(squishiness),
+                squishiness = squishiness
             )
             return@trace
         }

@@ -29,6 +29,7 @@ import com.android.systemui.qs.panels.ui.compose.infinitegrid.CommonTileDefaults
 @Composable
 fun QSTileRingerSlider(
     modifier: Modifier = Modifier,
+    squishiness: () -> Float = { 1f },
     border: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -45,6 +46,7 @@ fun QSTileRingerSlider(
         theme = QSTileRingerTheme(),
         dimens = QSTileRingerDimens(TileHeight),
         modifier = modifier.fillMaxWidth(),
+        squishiness = squishiness,
         isDozing = false,
         border = border,
         onLongClick = {

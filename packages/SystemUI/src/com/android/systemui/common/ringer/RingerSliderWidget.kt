@@ -40,6 +40,7 @@ fun RingerSliderWidget(
     theme: RingerSliderTheme,
     dimens: RingerSliderDimens,
     modifier: Modifier = Modifier,
+    squishiness: () -> Float = { 1f },
     isDozing: Boolean = false,
     border: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null
@@ -166,6 +167,7 @@ fun RingerSliderWidget(
                 modifier = Modifier
                     .offset(x = thumbOffset)
                     .size(dimens.thumbSize)
+                    .graphicsLayer { scaleY = squishiness() }
                     .padding(dimens.thumbPadding)
                     .background(
                         if (isDozing) Color.Transparent else theme.activeBg,
