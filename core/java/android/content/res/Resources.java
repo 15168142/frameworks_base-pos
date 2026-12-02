@@ -54,11 +54,11 @@ import android.graphics.Color;
 import android.graphics.Movie;
 import android.graphics.Typeface;
 import android.graphics.drawable.AdaptiveIconDrawable;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Drawable.ConstantState;
 import android.graphics.drawable.DrawableInflater;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.ShapeDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -1064,10 +1064,16 @@ public class Resources {
     public static Drawable wrapLegacyIcon(@Nullable Drawable icon) {
         if (icon == null || icon instanceof AdaptiveIconDrawable) return icon;
 
-        // adaptive icon layers use 1.5x viewport, so inset by 1/6
-        // to make legacy icon full size before launcher crops it
+        // match 108dp adaptive icon size so 48dp legacy icons don't look tiny in app info
+        final ShapeDrawable background = new ShapeDrawable();
+        background.getPaint().setColor(Color.WHITE);
+        final int size = Math.round(108f * getSystem().getDisplayMetrics().density);
+        background.setIntrinsicWidth(size);
+        background.setIntrinsicHeight(size);
+
+        // 1f / 6f rounds up in float, leaving a 1px white line on right/bottom edges
         return new AdaptiveIconDrawable(
-                new ColorDrawable(Color.WHITE), new InsetDrawable(icon, 1f / 6f));
+                background, new InsetDrawable(icon, Math.nextDown(1f / 6f)));
     }
 
     /**

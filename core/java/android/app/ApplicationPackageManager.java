@@ -3730,6 +3730,10 @@ public class ApplicationPackageManager extends PackageManager {
         if (dr == null) {
             dr = itemInfo.loadDefaultIcon(this);
         }
+        if (!itemInfo.isArchived && appInfo != null && !appInfo.isSystemApp()
+                && (itemInfo instanceof ApplicationInfo || itemInfo instanceof ActivityInfo))
+            return Resources.wrapLegacyIcon(dr);
+
         return dr;
     }
 
