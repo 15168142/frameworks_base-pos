@@ -2579,7 +2579,7 @@ public class ParsingPackageUtils {
                     if (isActivity) {
                         resultToReturn.mHasActivityOrder |= (activity.getOrder() != 0);
                         pkg.addActivity(activity);
-                    } else {
+                    } else if (!hasPlayAutoInstallAction(activity)) {
                         resultToReturn.mHasReceiverOrder |= (activity.getOrder() != 0);
                         pkg.addReceiver(activity);
                     }
@@ -2641,6 +2641,16 @@ public class ParsingPackageUtils {
             return input.error(parseResult);
         }
         return input.success(resultToReturn);
+    }
+
+    // kill PlayAutoInstall
+    private static boolean hasPlayAutoInstallAction(ParsedActivity receiver) {
+        for (ParsedIntentInfo intent : receiver.getIntents()) {
+            if (intent.getIntentFilter()
+                    .hasAction("android.autoinstalls.config.action.PLAY_AUTO_INSTALL"))
+                return true;
+        }
+        return false;
     }
 
     @NonNull
