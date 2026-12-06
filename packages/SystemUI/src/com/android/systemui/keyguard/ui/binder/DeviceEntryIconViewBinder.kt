@@ -23,9 +23,9 @@ import android.util.Log
 import android.util.StateSet
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.view.doOnDetach
 import androidx.core.view.isInvisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -47,9 +47,11 @@ import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteracto
 import com.google.android.msdl.data.model.MSDLToken
 import com.google.android.msdl.domain.MSDLPlayer
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
+import kotlinx.coroutines.awaitCancellation
 
 object DeviceEntryIconViewBinder {
     private const val TAG = "DeviceEntryIconViewBinder"
@@ -277,40 +279,77 @@ object DeviceEntryIconViewBinder {
         disposables +=
             bgView.repeatWhenAttached(mainImmediateDispatcher) {
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
-                    if (enableLockscreenBlur()) {
-                        bgView.background =
-                            bgView.viewRootImpl.createBackgroundBlurDrawable().apply {
-                                setBlurRadius(
-                                    bgView.context.resources.getDimensionPixelOffset(
-                                        R.dimen.fingerprint_icon_blur_radius
+                    var blurObserver: ViewTreeObserver? = null
+                    var blurAlphaSync: ViewTreeObserver.OnPreDrawListener? = null
+                    try {
+                        if (enableLockscreenBlur()) {
+                            bgView.background =
+                                bgView.viewRootImpl.createBackgroundBlurDrawable().apply {
+                                    setBlurRadius(
+                                        bgView.context.resources.getDimensionPixelOffset(
+                                            R.dimen.fingerprint_icon_blur_radius
+                                        )
                                     )
-                                )
-                                setVisible(false, false)
+                                    setVisible(false, false)
+                                }
+                            bgView.addOnLayoutChangeListener(layoutChangeListener)
+
+                            // blur regions dont inherit ancestor alpha, so fold it in
+                            val observer = bgView.viewTreeObserver
+                            val listener =
+                                object : ViewTreeObserver.OnPreDrawListener {
+                                    override fun onPreDraw(): Boolean {
+                                        var alpha = 1f
+                                        var v: View? = bgView
+                                        while (v != null) {
+                                            if (v.visibility != View.VISIBLE) {
+                                                alpha = 0f
+                                                break
+                                            }
+                                            alpha *= v.alpha * v.transitionAlpha
+                                            v = v.parent as? View
+                                        }
+                                        val drawable = bgView.background
+                                        val targetAlpha =
+                                            (255 * alpha.coerceIn(0f, 1f)).roundToInt()
+                                        if (drawable != null && drawable.alpha != targetAlpha) {
+                                            drawable.alpha = targetAlpha
+                                            if (targetAlpha == 0 && !bgView.isShown) {
+                                                bgView.rootView.invalidate()
+                                            }
+                                        }
+                                        return true
+                                    }
+                                }
+                            blurObserver = observer
+                            blurAlphaSync = listener
+                            observer.addOnPreDrawListener(listener)
+
+                            launch("$TAG#windowRootViewBlurInteractor.isBlurCurrentlySupported") {
+                                windowRootViewBlurInteractor.isBlurCurrentlySupported.collect {
+                                    isSupported ->
+                                    bgView.background?.setVisible(isSupported, false)
+                                }
                             }
-                        bgView.addOnLayoutChangeListener(layoutChangeListener)
-                        bgView.doOnDetach {
+                        }
+
+                        launch("$TAG#bgViewModel.alpha") {
+                            bgViewModel.alpha.collect { alpha -> bgView.alpha = alpha }
+                        }
+                        launch("$TAG#bgViewModel.color") {
+                            bgViewModel.color.collect { color ->
+                                bgView.imageTintList = ColorStateList.valueOf(color)
+                            }
+                        }
+
+                        awaitCancellation()
+                    } finally {
+                        if (enableLockscreenBlur()) {
                             bgView.removeOnLayoutChangeListener(layoutChangeListener)
-                        }
-
-                        launch("$TAG#windowRootViewBlurInteractor.isBlurCurrentlySupported") {
-                            windowRootViewBlurInteractor.isBlurCurrentlySupported.collect {
-                                isSupported ->
-                                bgView.background?.setVisible(isSupported, false)
+                            blurAlphaSync?.let { listener ->
+                                (blurObserver?.takeIf { it.isAlive } ?: bgView.viewTreeObserver)
+                                    .removeOnPreDrawListener(listener)
                             }
-                        }
-                    }
-
-                    launch("$TAG#bgViewModel.alpha") {
-                        bgViewModel.alpha.collect { alpha ->
-                            bgView.alpha = alpha
-                            if (enableLockscreenBlur()) {
-                                bgView.background?.alpha = (255 * alpha).toInt()
-                            }
-                        }
-                    }
-                    launch("$TAG#bgViewModel.color") {
-                        bgViewModel.color.collect { color ->
-                            bgView.imageTintList = ColorStateList.valueOf(color)
                         }
                     }
                 }
