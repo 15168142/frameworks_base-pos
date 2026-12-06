@@ -155,6 +155,7 @@ constructor(
             dialogTransitionAnimator.show(dialog, dialogTransitionAnimatorController)
         } else {
             dialog.show()
+            delegate.applyDialogBlur()
         }
     }
 

@@ -39,6 +39,7 @@ import com.android.systemui.animation.DialogTransitionAnimator
 import com.android.systemui.animation.dialogTransitionAnimator
 import com.android.systemui.broadcast.BroadcastSender
 import com.android.systemui.res.R
+import com.android.systemui.statusbar.BlurUtils
 import com.android.systemui.statusbar.phone.SystemUIDialog
 import com.android.systemui.statusbar.phone.systemUIDialogDotFactory
 import com.android.systemui.testKosmos
@@ -61,6 +62,7 @@ class MediaOutputDialogDelegateTest : SysuiTestCase() {
     private val mediaOutputAdapter = mock<MediaOutputAdapter>()
     private val broadcastSender = mock<BroadcastSender>()
     private val uiEventLogger = mock<UiEventLogger>()
+    private val blurUtils = mock<BlurUtils>()
 
     private lateinit var mediaSwitchingController: MediaSwitchingController
     private lateinit var dialogTransitionAnimator: DialogTransitionAnimator
@@ -481,6 +483,7 @@ class MediaOutputDialogDelegateTest : SysuiTestCase() {
             broadcastSender,
             uiEventLogger,
             systemUIDialogFactory,
+            blurUtils,
         )
 
     companion object {

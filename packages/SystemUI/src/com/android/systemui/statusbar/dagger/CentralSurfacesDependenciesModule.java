@@ -16,11 +16,13 @@
 
 package com.android.systemui.statusbar.dagger;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.os.Handler;
 import android.os.RemoteException;
 import android.service.dreams.IDreamManager;
 import android.util.Log;
+import android.view.View;
 
 import com.android.internal.jank.InteractionJankMonitor;
 import com.android.internal.statusbar.IStatusBarService;
@@ -44,6 +46,7 @@ import com.android.systemui.shade.ShadeDisplayAware;
 import com.android.systemui.shade.ShadeSurface;
 import com.android.systemui.shade.ShadeSurfaceImpl;
 import com.android.systemui.shade.carrier.ShadeCarrierGroupController;
+import com.android.systemui.statusbar.BlurUtils;
 import com.android.systemui.statusbar.CommandQueue;
 import com.android.systemui.statusbar.NotificationClickNotifier;
 import com.android.systemui.statusbar.NotificationRemoteInputManager;
@@ -58,6 +61,7 @@ import com.android.systemui.statusbar.phone.CentralSurfacesImpl;
 import com.android.systemui.statusbar.phone.ManagedProfileController;
 import com.android.systemui.statusbar.phone.ManagedProfileControllerImpl;
 import com.android.systemui.statusbar.phone.StatusBarRemoteInputCallback;
+import com.android.systemui.statusbar.phone.SystemUIDialog;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconController;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconList;
@@ -229,7 +233,8 @@ public interface CentralSurfacesDependenciesModule {
             IDreamManager dreamManager,
             KeyguardStateController keyguardStateController,
             Lazy<AlternateBouncerInteractor> alternateBouncerInteractor,
-            InteractionJankMonitor interactionJankMonitor) {
+            InteractionJankMonitor interactionJankMonitor,
+            BlurUtils blurUtils) {
         DialogTransitionAnimator.Callback callback = new DialogTransitionAnimator.Callback() {
             @Override
             public boolean isDreaming() {
@@ -249,6 +254,30 @@ public interface CentralSurfacesDependenciesModule {
             @Override
             public boolean isShowingAlternateAuthOnUnlock() {
                 return alternateBouncerInteractor.get().canShowAlternateBouncerForFingerprint();
+            }
+
+            @Override
+            public void applyBlur(View backgroundView, float ratio) {
+                blurUtils.applyDialogBlur(backgroundView, ratio);
+            }
+
+            @Override
+            public void applySurfaceTint(View backgroundView, Integer surfaceColor) {
+                blurUtils.applyDialogSurfaceTint(backgroundView, surfaceColor);
+            }
+
+            @Override
+            public Integer dialogSurfaceColor(Dialog dialog) {
+                return dialog instanceof SystemUIDialog
+                        ? ((SystemUIDialog) dialog).dialogSurfaceColor()
+                        : null;
+            }
+
+            @Override
+            public Integer dialogBackgroundColor(View backgroundView) {
+                if (backgroundView == null) return null;
+
+                return blurUtils.dialogBackgroundColor(backgroundView.getContext());
             }
         };
         return new DialogTransitionAnimator(mainExecutor, callback, interactionJankMonitor);
