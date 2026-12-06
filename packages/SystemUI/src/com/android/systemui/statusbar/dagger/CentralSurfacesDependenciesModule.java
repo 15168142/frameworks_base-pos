@@ -45,6 +45,7 @@ import com.android.systemui.shade.ShadeDisplayAware;
 import com.android.systemui.shade.ShadeSurface;
 import com.android.systemui.shade.ShadeSurfaceImpl;
 import com.android.systemui.shade.carrier.ShadeCarrierGroupController;
+import com.android.systemui.shade.domain.interactor.ShadeInteractor;
 import com.android.systemui.statusbar.BlurUtils;
 import com.android.systemui.statusbar.CommandQueue;
 import com.android.systemui.statusbar.NotificationClickNotifier;
@@ -232,7 +233,8 @@ public interface CentralSurfacesDependenciesModule {
             KeyguardStateController keyguardStateController,
             Lazy<AlternateBouncerInteractor> alternateBouncerInteractor,
             InteractionJankMonitor interactionJankMonitor,
-            BlurUtils blurUtils) {
+            BlurUtils blurUtils,
+            Lazy<ShadeInteractor> shadeInteractor) {
         DialogTransitionAnimator.Callback callback = new DialogTransitionAnimator.Callback() {
             @Override
             public boolean isDreaming() {
@@ -264,6 +266,11 @@ public interface CentralSurfacesDependenciesModule {
                 if (backgroundView == null) return null;
 
                 return blurUtils.dialogBackgroundColor(backgroundView.getContext());
+            }
+
+            @Override
+            public boolean isShadeExpanded() {
+                return shadeInteractor.get().isAnyExpanded().getValue();
             }
         };
         return new DialogTransitionAnimator(mainExecutor, callback, interactionJankMonitor);
