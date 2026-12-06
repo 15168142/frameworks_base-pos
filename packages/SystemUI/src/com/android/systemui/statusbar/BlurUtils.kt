@@ -18,7 +18,10 @@ package com.android.systemui.statusbar
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.Context
 import android.content.res.Resources
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.gui.EarlyWakeupInfo
 import android.os.Binder
 import android.os.Build
@@ -32,15 +35,20 @@ import android.view.CrossWindowBlurListeners
 import android.view.CrossWindowBlurListeners.CROSS_WINDOW_BLUR_SUPPORTED
 import android.view.SurfaceControl
 import android.view.SyncRtSurfaceTransactionApplier
+import android.view.View
+import android.view.ViewGroup
 import android.view.ViewRootImpl
 import androidx.annotation.VisibleForTesting
+import com.android.internal.graphics.ColorUtils
 import com.android.systemui.Dumpable
 import com.android.systemui.Flags
+import com.android.systemui.common.shared.colors.SurfaceEffectColors
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Main
 import com.android.systemui.dump.DumpManager
 import com.android.systemui.keyguard.ui.transitions.BlurConfig
 import com.android.systemui.res.R
+import com.android.systemui.shared.system.BlurUtils.isVolumeAndPowerBlurEnabled
 import java.io.PrintWriter
 import javax.inject.Inject
 
@@ -167,6 +175,71 @@ constructor(
         }
         builder.withOpaque(opaque)
         transactionApplier.scheduleApply(builder.build())
+    }
+
+    /*
+     * Apply background blur and transparency to dialog window
+     */
+    fun applyDialogBlur(view: View?, ratio: Float) {
+        if (view == null) return
+
+        val surfaceEffect = dialogBackgroundColor(view.context) ?: return
+
+        val clampedRatio = ratio.coerceIn(0f, 1f)
+        val tint = ColorUtils.blendARGB(backgroundColor(view.context), surfaceEffect, clampedRatio)
+        applyDialogTint(view, tint)
+
+        val viewRoot = view.viewRootImpl ?: return
+        if (!viewRoot.surfaceControl.isValid) return
+
+        val maxRadius = view.resources.getDimensionPixelSize(R.dimen.bottomsheet_blur_radius)
+        SurfaceControl.Transaction().use {
+            it.setBackgroundBlurRadius(
+                viewRoot.surfaceControl,
+                (maxRadius * clampedRatio).toInt(),
+            )
+            it.setOpaque(viewRoot.surfaceControl, false)
+            it.apply()
+        }
+    }
+
+    /*
+     * Some dialogs have their own background
+     */
+    private fun applyDialogTint(view: View, tint: Int) {
+        view.background?.let { applyTint(it, tint) }
+
+        val content = view.findViewById<ViewGroup>(android.R.id.content) ?: return
+
+        for (i in 0 until content.childCount) {
+            val background = content.getChildAt(i).background ?: continue
+            applyTint(background, tint)
+            break
+        }
+    }
+
+    private fun applyTint(drawable: Drawable, tint: Int) {
+        drawable.mutate()
+        drawable.setTint(tint)
+    }
+
+    /*
+     * Return dialog surface effect color
+     */
+    fun dialogBackgroundColor(context: Context): Int? {
+        if (!isVolumeAndPowerBlurEnabled() || !supportsBlursOnWindows()) return null
+
+        return ColorUtils.compositeColors(
+            SurfaceEffectColors.surfaceEffect0(context),
+            SurfaceEffectColors.surfaceEffect2(context),
+        )
+    }
+
+    private fun backgroundColor(context: Context): Int {
+        val attributes = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        val color = attributes.getColor(0, Color.TRANSPARENT)
+        attributes.recycle()
+        return color
     }
 
     private fun updateTransactionApplier(viewRootImpl: ViewRootImpl) {

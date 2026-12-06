@@ -579,6 +579,12 @@ constructor(
          * traditional bouncer when unlocking the device.
          */
         fun isShowingAlternateAuthOnUnlock(): Boolean
+
+        /* Apply background blur and transparency to dialog window */
+        fun applyBlur(backgroundView: View?, ratio: Float) {}
+
+        /* Return dialog transition background color */
+        fun dialogBackgroundColor(backgroundView: View?): Int? = null
     }
 }
 
@@ -745,9 +751,11 @@ class AnimatedDialog(
 
         val background = dialogContentWithBackground.background
         originalDialogBackgroundColor =
-            GhostedViewTransitionAnimatorController.findGradientDrawable(background)
-                ?.color
-                ?.defaultColor ?: Color.BLACK
+            callback.dialogBackgroundColor(dialogContentWithBackground)
+                ?: GhostedViewTransitionAnimatorController.findGradientDrawable(background)
+                    ?.color
+                    ?.defaultColor
+                ?: Color.BLACK
 
         // Make the background view invisible until we start the animation. We use the transition
         // visibility like GhostView does so that we don't mess up with the accessibility tree (see
@@ -1140,6 +1148,12 @@ class AnimatedDialog(
                     if (endController is GhostedViewTransitionAnimatorController) {
                         endController.fillGhostedViewState(endState)
                     }
+
+                    // blur background while following dialog launch and collapse
+                    callback.applyBlur(
+                        backgroundView = dialogContentWithBackground,
+                        ratio = if (isLaunching) progress else 1f - progress,
+                    )
                 }
             }
 
