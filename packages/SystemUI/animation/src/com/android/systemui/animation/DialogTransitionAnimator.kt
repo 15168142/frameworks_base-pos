@@ -599,6 +599,11 @@ constructor(
          * Return dialog transition background color
          */
         fun dialogBackgroundColor(backgroundView: View?): Int? = null
+
+        /*
+         * How far shade is expanded (0 when collapsed)
+         */
+        fun shadeExpansion(): Float = 0f
     }
 }
 
@@ -684,6 +689,9 @@ class AnimatedDialog(
 
     private var dismissRequested = false
     var exitAnimationDisabled = false
+
+    private var shadeExpansionOnDismiss = 0f
+    private var exitAnimationCancelled = false
 
     private var isSourceDrawnInDialog = false
     private var isOriginalDialogViewLaidOut = false
@@ -978,6 +986,7 @@ class AnimatedDialog(
         }
 
         isDismissing = true
+        shadeExpansionOnDismiss = callback.shadeExpansion()
         hideDialogIntoView { animationRan: Boolean ->
             if (animationRan) {
                 // Instantly dismiss the dialog if we ran the animation into view. If it was
@@ -1149,6 +1158,16 @@ class AnimatedDialog(
                     progress: Float,
                     linearProgress: Float,
                 ) {
+                    // stop animating back to a source that is gone
+                    if (!isLaunching && callback.shadeExpansion() < shadeExpansionOnDismiss) {
+                        if (!exitAnimationCancelled) {
+                            exitAnimationCancelled = true
+                            callback.applyBlur(dialogContentWithBackground, 0f)
+                            dialog.context.mainExecutor.execute { animation?.cancel() }
+                        }
+                        return
+                    }
+
                     startController.onTransitionAnimationProgress(state, progress, linearProgress)
 
                     // The end view is visible only iff the starting view is not visible.
