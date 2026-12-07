@@ -17,6 +17,7 @@ package com.android.systemui.media.dialog
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
@@ -272,7 +273,7 @@ class MediaOutputAdapter(controller: MediaSwitchingController) :
         }
 
         private fun updateItemBackground() {
-            mItemLayout.setBackgroundColor(mController.getColorScheme().getSurfaceContainer())
+            mItemLayout.setBackgroundColor(Color.TRANSPARENT)
         }
 
         private fun updateContentPadding(verticalPadding: Float) {
@@ -633,7 +634,7 @@ class MediaOutputAdapter(controller: MediaSwitchingController) :
             } else {
                 mTopSeparator.visibility = GONE
             }
-            mItemLayout.setBackgroundColor(mController.getColorScheme().getSurfaceContainer())
+            mItemLayout.setBackgroundColor(Color.TRANSPARENT)
             updateExpandButton(isExpandableDivider)
         }
 

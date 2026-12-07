@@ -212,9 +212,14 @@ constructor(
         val content = view.findViewById<ViewGroup>(android.R.id.content) ?: return
 
         for (i in 0 until content.childCount) {
-            val background = content.getChildAt(i).background ?: continue
-            applyTint(background, tint)
-            break
+            val root = content.getChildAt(i) as? ViewGroup ?: continue
+            root.background?.let { applyTint(it, tint) }
+
+            // stuff like media output menu paints on top of dialog background
+            for (j in 0 until root.childCount) {
+                val section = root.getChildAt(j) as? ViewGroup ?: continue
+                section.background?.let { applyTint(it, tint) }
+            }
         }
     }
 
