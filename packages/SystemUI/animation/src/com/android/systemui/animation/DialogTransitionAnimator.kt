@@ -586,8 +586,8 @@ constructor(
         /* Return dialog transition background color */
         fun dialogBackgroundColor(backgroundView: View?): Int? = null
 
-        /* Whether shade or quick settings is expanded */
-        fun isShadeExpanded(): Boolean = true
+        /* How far shade is expanded (0 when collapsed) */
+        fun shadeExpansion(): Float = 0f
     }
 }
 
@@ -674,7 +674,7 @@ class AnimatedDialog(
     private var dismissRequested = false
     var exitAnimationDisabled = false
 
-    private var shadeExpandedOnDismiss = false
+    private var shadeExpansionOnDismiss = 0f
     private var exitAnimationCancelled = false
 
     private var isSourceDrawnInDialog = false
@@ -970,7 +970,7 @@ class AnimatedDialog(
         }
 
         isDismissing = true
-        shadeExpandedOnDismiss = callback.isShadeExpanded()
+        shadeExpansionOnDismiss = callback.shadeExpansion()
         hideDialogIntoView { animationRan: Boolean ->
             if (animationRan) {
                 // Instantly dismiss the dialog if we ran the animation into view. If it was
@@ -1138,7 +1138,7 @@ class AnimatedDialog(
                     linearProgress: Float,
                 ) {
                     // stop animating back to a source that is gone
-                    if (!isLaunching && shadeExpandedOnDismiss && !callback.isShadeExpanded()) {
+                    if (!isLaunching && callback.shadeExpansion() < shadeExpansionOnDismiss) {
                         if (!exitAnimationCancelled) {
                             exitAnimationCancelled = true
                             callback.applyBlur(dialogContentWithBackground, 0f)

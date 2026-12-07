@@ -269,8 +269,8 @@ public interface CentralSurfacesDependenciesModule {
             }
 
             @Override
-            public boolean isShadeExpanded() {
-                return shadeInteractor.get().isAnyExpanded().getValue();
+            public float shadeExpansion() {
+                return shadeInteractor.get().getAnyExpansion().getValue();
             }
         };
         return new DialogTransitionAnimator(mainExecutor, callback, interactionJankMonitor);
