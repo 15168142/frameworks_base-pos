@@ -16,6 +16,7 @@
 
 package com.android.systemui.statusbar.dagger;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.os.Handler;
 import android.os.RemoteException;
@@ -61,6 +62,7 @@ import com.android.systemui.statusbar.phone.CentralSurfacesImpl;
 import com.android.systemui.statusbar.phone.ManagedProfileController;
 import com.android.systemui.statusbar.phone.ManagedProfileControllerImpl;
 import com.android.systemui.statusbar.phone.StatusBarRemoteInputCallback;
+import com.android.systemui.statusbar.phone.SystemUIDialog;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconController;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl;
 import com.android.systemui.statusbar.phone.ui.StatusBarIconList;
@@ -259,6 +261,18 @@ public interface CentralSurfacesDependenciesModule {
             @Override
             public void applyBlur(View backgroundView, float ratio) {
                 blurUtils.applyDialogBlur(backgroundView, ratio);
+            }
+
+            @Override
+            public void applySurfaceTint(View backgroundView, Integer surfaceColor) {
+                blurUtils.applyDialogSurfaceTint(backgroundView, surfaceColor);
+            }
+
+            @Override
+            public Integer dialogSurfaceColor(Dialog dialog) {
+                return dialog instanceof SystemUIDialog
+                        ? ((SystemUIDialog) dialog).dialogSurfaceColor()
+                        : null;
             }
 
             @Override

@@ -395,6 +395,12 @@ public class SystemUIDialog extends AlertDialog {
         return mDelegate.getHeight(this);
     }
 
+    /** Surface color that this dialog wants for its blur tint */
+    @Nullable
+    public Integer dialogSurfaceColor() {
+        return mDelegate.dialogSurfaceColor(this);
+    }
+
     @Override
     protected final void onStart() {
         super.onStart();
@@ -736,7 +742,7 @@ public class SystemUIDialog extends AlertDialog {
      * @param dialog the dialog to get the view with background for.
      */
     @Nullable
-    private static View getViewWithBackground(Dialog dialog) {
+    public static View getViewWithBackground(Dialog dialog) {
         final Window window = dialog.getWindow();
         if (window == null) {
             return null;

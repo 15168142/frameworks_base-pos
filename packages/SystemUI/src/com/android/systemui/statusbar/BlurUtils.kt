@@ -178,16 +178,10 @@ constructor(
     }
 
     /*
-     * Apply background blur and transparency to dialog window
+     * Apply background blur to dialog window
      */
     fun applyDialogBlur(view: View?, ratio: Float) {
-        if (view == null) return
-
-        val surfaceEffect = dialogBackgroundColor(view.context) ?: return
-
-        val clampedRatio = ratio.coerceIn(0f, 1f)
-        val tint = ColorUtils.blendARGB(backgroundColor(view.context), surfaceEffect, clampedRatio)
-        applyDialogTint(view, tint)
+        if (view == null || !isDialogBlurEnabled()) return
 
         val viewRoot = view.viewRootImpl ?: return
         if (!viewRoot.surfaceControl.isValid) return
@@ -196,11 +190,25 @@ constructor(
         SurfaceControl.Transaction().use {
             it.setBackgroundBlurRadius(
                 viewRoot.surfaceControl,
-                (maxRadius * clampedRatio).toInt(),
+                (maxRadius * ratio.coerceIn(0f, 1f)).toInt(),
             )
             it.setOpaque(viewRoot.surfaceControl, false)
             it.apply()
         }
+    }
+
+    /*
+     * Tint the dialog surface (once per animation, and again
+     * when the color scheme changes while it is being shown)
+     */
+    fun applyDialogSurfaceTint(view: View?, surfaceColor: Int?) {
+        if (view == null) return
+
+        val surfaceEffect = dialogBackgroundColor(view.context) ?: return
+        val effect =
+            surfaceColor?.let { ColorUtils.setAlphaComponent(it, Color.alpha(surfaceEffect)) }
+                ?: surfaceEffect
+        applyDialogTint(view, effect)
     }
 
     /*
@@ -215,7 +223,6 @@ constructor(
             val root = content.getChildAt(i) as? ViewGroup ?: continue
             root.background?.let { applyTint(it, tint) }
 
-            // stuff like media output menu paints on top of dialog background
             for (j in 0 until root.childCount) {
                 val section = root.getChildAt(j) as? ViewGroup ?: continue
                 section.background?.let { applyTint(it, tint) }
@@ -229,22 +236,20 @@ constructor(
     }
 
     /*
+     * Whether dialog blur is enabled
+     */
+    fun isDialogBlurEnabled(): Boolean = isVolumeAndPowerBlurEnabled() && supportsBlursOnWindows()
+
+    /*
      * Return dialog surface effect color
      */
     fun dialogBackgroundColor(context: Context): Int? {
-        if (!isVolumeAndPowerBlurEnabled() || !supportsBlursOnWindows()) return null
+        if (!isDialogBlurEnabled()) return null
 
         return ColorUtils.compositeColors(
             SurfaceEffectColors.surfaceEffect0(context),
             SurfaceEffectColors.surfaceEffect2(context),
         )
-    }
-
-    private fun backgroundColor(context: Context): Int {
-        val attributes = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
-        val color = attributes.getColor(0, Color.TRANSPARENT)
-        attributes.recycle()
-        return color
     }
 
     private fun updateTransactionApplier(viewRootImpl: ViewRootImpl) {

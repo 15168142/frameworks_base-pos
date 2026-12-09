@@ -580,10 +580,24 @@ constructor(
          */
         fun isShowingAlternateAuthOnUnlock(): Boolean
 
-        /* Apply background blur and transparency to dialog window */
+        /*
+         * Apply background blur to dialog
+         */
         fun applyBlur(backgroundView: View?, ratio: Float) {}
 
-        /* Return dialog transition background color */
+        /*
+         * Tint dialog surface
+         */
+        fun applySurfaceTint(backgroundView: View?, surfaceColor: Int?) {}
+
+        /*
+         * The surface color tint that dialog wants
+         */
+        fun dialogSurfaceColor(dialog: Dialog): Int? = null
+
+        /*
+         * Return dialog transition background color
+         */
         fun dialogBackgroundColor(backgroundView: View?): Int? = null
 
         /* How far shade is expanded (0 when collapsed) */
@@ -1104,6 +1118,11 @@ class AnimatedDialog(
 
                     startController.onTransitionAnimationStart(isExpandingFullyAbove)
                     endController.onTransitionAnimationStart(isExpandingFullyAbove)
+
+                    callback.applySurfaceTint(
+                        backgroundView = dialogContentWithBackground,
+                        surfaceColor = callback.dialogSurfaceColor(dialog),
+                    )
                 }
 
                 override fun onTransitionAnimationEnd(isExpandingFullyAbove: Boolean) {

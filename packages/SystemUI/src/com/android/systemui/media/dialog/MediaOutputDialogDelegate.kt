@@ -39,9 +39,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.android.internal.logging.UiEvent
 import com.android.internal.logging.UiEventLogger
+import com.android.internal.view.OneShotPreDrawListener
 import com.android.media.flags.Flags.enableMediaOutputSwitcherEntryPointTheming
 import com.android.systemui.broadcast.BroadcastSender
 import com.android.systemui.res.R
+import com.android.systemui.statusbar.BlurUtils
 import com.android.systemui.statusbar.phone.SystemUIDialog
 import com.google.android.material.button.MaterialButton
 import dagger.assisted.Assisted
@@ -66,6 +68,7 @@ constructor(
     private val mBroadcastSender: BroadcastSender,
     private val mUiEventLogger: UiEventLogger,
     private val systemUIDialogFactory: SystemUIDialog.Factory,
+    private val mBlurUtils: BlurUtils,
 ) : SystemUIDialog.Delegate, MediaSwitchingController.Callback {
 
     private lateinit var mContext: Context
@@ -195,6 +198,7 @@ constructor(
     override fun onConfigurationChanged(dialog: SystemUIDialog, configuration: Configuration) {
         mMainThreadHandler.post {
             updateAppResourceIcon()
+            updateDialogBackgroundColor()
             mMediaMetadataSectionLayout.visibility =
                 if (isSmallScreenHeight()) View.GONE else View.VISIBLE
         }
@@ -211,6 +215,9 @@ constructor(
     fun dismiss() {
         currentDialog?.dismiss()
     }
+
+    override fun dialogSurfaceColor(dialog: SystemUIDialog): Int =
+        mMediaSwitchingController.getColorScheme().getSurfaceContainer()
 
     override fun onStart(dialog: SystemUIDialog) {
         mMediaSwitchingController.start(this)
@@ -358,11 +365,40 @@ constructor(
 
     private fun updateDialogBackgroundColor() {
         val backgroundColor = mMediaSwitchingController.getColorScheme().getSurfaceContainer()
+
+        if (mBlurUtils.isDialogBlurEnabled()) {
+            mBlurUtils.applyDialogSurfaceTint(dialogBackgroundView(), backgroundColor)
+            return
+        }
+
         mDialogView.background?.setTint(backgroundColor)
         mDeviceListLayout.setBackgroundColor(backgroundColor)
     }
 
+    /*
+     * Applies dialog blur when it is shown without any transition animation
+     */
+    fun applyDialogBlur() {
+        if (!mBlurUtils.isDialogBlurEnabled()) return
+
+        val view = dialogBackgroundView()
+        OneShotPreDrawListener.add(view) {
+            val backgroundColor =
+                mMediaSwitchingController.getColorScheme().getSurfaceContainer()
+            mBlurUtils.applyDialogSurfaceTint(view, backgroundColor)
+            mBlurUtils.applyDialogBlur(view, 1f)
+        }
+    }
+
+    /*
+     * The view that the transition animator added (or decor view when it didnt run)
+     */
+    private fun dialogBackgroundView(): View =
+        currentDialog?.let { SystemUIDialog.getViewWithBackground(it) } ?: mDialogView.rootView
+
     private fun changeFooterColorForScroll() {
+        if (mBlurUtils.isDialogBlurEnabled()) return
+
         val totalItemCount = mLayoutManager.getItemCount()
         val lastVisibleItemPosition = mLayoutManager.findLastCompletelyVisibleItemPosition()
         val hasBottomScroll = totalItemCount > 0 && lastVisibleItemPosition != totalItemCount - 1

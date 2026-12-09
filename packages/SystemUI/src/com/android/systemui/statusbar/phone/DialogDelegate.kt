@@ -57,6 +57,9 @@ interface DialogDelegate<T : Dialog> {
 
     fun getHeight(dialog: T): Int = SystemUIDialog.getDefaultDialogHeight()
 
+    /** Surface color that the dialog wants for its blur tint */
+    fun dialogSurfaceColor(dialog: T): Int? = null
+
     fun getBackAnimationSpec(displayMetricsProvider: () -> DisplayMetrics): BackAnimationSpec =
         BackAnimationSpec.floatingSystemSurfacesForSysUi(displayMetricsProvider)
 
