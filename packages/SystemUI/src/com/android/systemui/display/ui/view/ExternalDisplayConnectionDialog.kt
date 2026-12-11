@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -126,11 +127,12 @@ private fun ExternalDisplayConnectionIcon() {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ExternalDisplayConnectionTitle() {
     Text(
         text = stringResource(R.string.connected_display_dialog_title),
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.headlineSmallEmphasized,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),

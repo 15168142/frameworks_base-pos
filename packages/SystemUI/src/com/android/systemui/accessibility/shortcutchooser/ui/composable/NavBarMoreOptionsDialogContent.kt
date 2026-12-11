@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import com.android.compose.theme.PlatformTheme
 import com.android.systemui.accessibility.shortcutchooser.shared.model.AccessibilityTargetModel
 import com.android.systemui.res.R
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NavBarMoreOptionsDialogContent(
     targets: List<AccessibilityTargetModel>,
@@ -50,7 +52,7 @@ fun NavBarMoreOptionsDialogContent(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.accessibility_nav_bar_more_options_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(

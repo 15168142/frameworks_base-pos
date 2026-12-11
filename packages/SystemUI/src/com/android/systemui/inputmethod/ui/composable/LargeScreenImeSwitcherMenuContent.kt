@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -112,6 +113,7 @@ fun LargeScreenImeSwitcherMenuContent(
  * @param settingsButtonAction the action to invoke when the settings button is clicked. This action
  *   should also dismiss the UI.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Header(settingsButtonAction: (() -> Unit)?) {
     val title =
@@ -127,7 +129,7 @@ private fun Header(settingsButtonAction: (() -> Unit)?) {
             text = title,
             modifier = Modifier.align(Alignment.CenterVertically),
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
         val endContentModifier = Modifier.size(MenuDimensions.HeaderButtonSize)

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +68,7 @@ fun CustomPromptContentView(
 }
 
 // TODO: Will likely get promoted to general prompt header on compose move
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PromptHeader(
     header: CredentialHeaderViewModel,
@@ -103,7 +105,7 @@ fun PromptHeader(
         if (header.title.isNotBlank()) {
             Text(
                 text = header.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 16.dp).testTag("title").semantics { heading() },
@@ -141,6 +143,7 @@ fun PromptHeader(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PromptHeaderLandscape(
     header: CredentialHeaderViewModel,
@@ -176,7 +179,7 @@ fun PromptHeaderLandscape(
         if (header.title.isNotBlank()) {
             Text(
                 text = header.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.testTag("title").semantics { heading() },

@@ -39,7 +39,7 @@
             android:gravity="center_vertical|center_horizontal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.InternetDialog"
+            android:textAppearance="@style/TextAppearance.InternetDialog.Title"
             android:textSize="24sp"/>
 
         <TextView

@@ -17,6 +17,7 @@
 <resources>
 
     <style name="TextAppearance.PackageInstaller.Title" parent="@android:style/TextAppearance.DeviceDefault.Headline">
+        <item name="android:fontFamily">variable-headline-small-emphasized</item>
     </style>
 
     <style name="TextAppearance.PackageInstaller.AppLabel" parent="@android:style/TextAppearance.DeviceDefault.SearchResult.Subtitle">
@@ -82,7 +83,7 @@
     </style>
 
     <style name="TextAppearance.PackageInstaller.HeadlineSmall" parent="@android:style/TextAppearance.DeviceDefault.Headline">
-        <item name="android:fontFamily">variable-headline-small</item>
+        <item name="android:fontFamily">variable-headline-small-emphasized</item>
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:lineHeight">32sp</item>

@@ -191,7 +191,7 @@
     </style>
 
     <style name="TextAppearance.AuthCredential.Title" parent="TextAppearance.Material3.HeadlineSmall" >
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+        <item name="android:fontFamily">variable-headline-small-emphasized</item>
         <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
 
@@ -627,7 +627,17 @@
         <item name="android:paddingBottom">@dimen/dialog_bottom_padding</item>
     </style>
 
-    <style name="Theme.SystemUI.Dialog.Alert" parent="@*android:style/Theme.DeviceDefault.Light.Dialog.Alert" />
+    <style name="Theme.SystemUI.Dialog.Alert" parent="@*android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:windowTitleStyle">@style/DialogWindowTitle.SystemUI.Alert</item>
+    </style>
+
+    <style name="DialogWindowTitle.SystemUI.Alert" parent="@*android:style/DialogWindowTitle.DeviceDefault">
+        <item name="android:textAppearance">@style/TextAppearance.Dialog.AlertWindowTitle</item>
+    </style>
+
+    <style name="TextAppearance.Dialog.AlertWindowTitle" parent="@*android:style/TextAppearance.DeviceDefault.DialogWindowTitle">
+        <item name="android:fontFamily">variable-title-large-emphasized</item>
+    </style>
 
     <style name="Theme.SystemUI.Dialog.Alert.SensorPrivacy" parent="Theme.SystemUI.Dialog.Alert">
         <item name="android:windowNoTitle">true</item>
@@ -1325,7 +1335,7 @@
     <style name="TextAppearance.Dialog.Title" parent="@android:style/TextAppearance.DeviceDefault.Large">
         <item name="android:textColor">@color/materialColorOnSurface</item>
         <item name="android:textSize">@dimen/dialog_title_text_size</item>
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+        <item name="android:fontFamily">variable-title-large-emphasized</item>
         <item name="android:lineHeight">32sp</item>
         <item name="android:gravity">center</item>
         <item name="android:textAlignment">center</item>
@@ -1460,6 +1470,10 @@
         <item name="android:textDirection">locale</item>
     </style>
 
+    <style name="TextAppearance.InternetDialog.Title" parent="TextAppearance.InternetDialog">
+        <item name="android:fontFamily">variable-title-large-emphasized</item>
+    </style>
+
     <style name="TextAppearance.InternetDialog.Secondary">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/materialColorOnSurfaceVariant</item>
@@ -1474,7 +1488,7 @@
     </style>
 
     <style name="FgsManagerDialogTitle">
-        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+        <item name="android:fontFamily">variable-headline-small-emphasized</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">locale</item>
     </style>
@@ -1517,6 +1531,10 @@
         <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
 
+    <style name="TextAppearance.BluetoothTileDialog.Title" parent="TextAppearance.BluetoothTileDialog">
+        <item name="android:fontFamily">variable-title-large-emphasized</item>
+    </style>
+
     <style name="TextAppearance.BluetoothTileDialog.Active">
         <item name="android:textColor">@color/materialColorOnPrimaryContainer</item>
     </style>
@@ -1532,7 +1550,7 @@
         <item name="android:textColor">@color/materialColorSecondary</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textDirection">locale</item>
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamilyMedium</item>
+        <item name="android:fontFamily">variable-title-small-emphasized</item>
     </style>
 
     <style name="HearingDeviceDialog" />
@@ -1585,7 +1603,7 @@
 
     <style name="AllowLogAccess">
         <item name="android:textSize">24sp</item>
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+        <item name="android:fontFamily">variable-title-large-emphasized</item>
     </style>
 
     <style name="PrimaryAllowLogAccess">
@@ -1669,6 +1687,7 @@
 
     <style name="TextAppearance.PrivacyDialog.Item.Title"
         parent="@android:style/TextAppearance.DeviceDefault.Medium">
+        <item name="android:fontFamily">variable-title-small-emphasized</item>
         <item name="android:textSize">14sp</item>
         <item name="android:lineHeight">20sp</item>
         <item name="android:textColor">@color/materialColorOnSurface</item>

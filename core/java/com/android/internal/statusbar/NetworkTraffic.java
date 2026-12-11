@@ -13,7 +13,6 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
@@ -108,8 +107,6 @@ public class NetworkTraffic extends TextView {
 
         final Resources resources = getResources();
         mTextSize = resources.getDimensionPixelSize(R.dimen.net_traffic_text_size);
-        setTypeface(Typeface.create(resources.getString(
-                com.android.internal.R.string.config_headlineFontFamily), Typeface.BOLD));
 
         mNetworkTrafficIsVisible = false;
 

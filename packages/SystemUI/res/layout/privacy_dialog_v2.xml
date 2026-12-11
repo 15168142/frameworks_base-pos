@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceLarge"
-                android:fontFamily="@*android:string/config_headlineFontFamily"
+                android:fontFamily="variable-title-large-emphasized"
                 android:text="@string/privacy_dialog_title"
                 android:layout_marginBottom="12dp"/>
             <TextView

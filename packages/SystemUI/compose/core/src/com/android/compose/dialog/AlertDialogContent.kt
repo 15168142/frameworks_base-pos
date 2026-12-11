@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -48,6 +49,7 @@ import kotlin.math.roundToInt
  *
  * @see com.android.systemui.statusbar.phone.create
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AlertDialogContent(
     title: @Composable () -> Unit,
@@ -82,7 +84,7 @@ fun AlertDialogContent(
         val titleColor = MaterialTheme.colorScheme.onSurface
         CompositionLocalProvider(LocalContentColor provides titleColor) {
             ProvideTextStyle(
-                MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center)
+                MaterialTheme.typography.headlineSmallEmphasized.copy(textAlign = TextAlign.Center)
             ) {
                 title()
             }

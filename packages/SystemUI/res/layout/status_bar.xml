@@ -164,6 +164,8 @@
                         android:layout_height="match_parent"
                         android:maxLines="2"
                         android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.StatusBar.Default"
+                        android:textFontWeight="500"
                     />
                 </com.android.systemui.statusbar.CustomStatusBarItemHolder>
 
